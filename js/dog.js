@@ -18,9 +18,10 @@ PUA_MAP[String.fromCharCode(0xE549)] = { e: "🐕", img: DOG_ART.includes("gen-d
 CHAINS.bone = { name: tt`Кісточка`, nomerge: true, value: 3, items: [[String.fromCharCode(0xE548), tt`Кісточка`]] };
 GENS.dog = { icon: String.fromCharCode(0xE549), name: tt`Будка Бровка`, chain: "bone", pet: true };
 
-if (typeof UNLOCKS !== "undefined") UNLOCKS.push({ id: "dog", lvl: 12, icon: "🐕", title: tt`Собака Бровко`,
+if (typeof UNLOCKS !== "undefined") UNLOCKS.push({ id: "dog", lvl: window.PACE ? PACE.lvl("dog") : 14, icon: "🐕", title: tt`Собака Бровко`,
   text: tt`На дошці з'явилась будка Бровка. Перетягни на неї кісточку 🦴 — ситий Бровко проганяє ворон, що крадуть урожай, і приносить знахідки. Кісточки бувають у подарунках, а ще їх можна купити, тапнувши на будку.`,
   lines: [["stepan", tt`{name}, ворони геть знахабніли — тягнуть усе з городу! 🐦 Віддаю тобі свого Бровка. Тільки годуй кісточками — і він нікого до врожаю не підпустить 🐕`]] });
+if (typeof UNLOCKS !== "undefined") UNLOCKS.sort((a, b) => a.lvl - b.lvl);   // будка — після pace.js, тож ставимо на своє місце в черзі
 if (typeof GUIDE_BASICS !== "undefined") GUIDE_BASICS.push(["🐕", tt`Собака Бровко`,
   tt`Будка на дошці. Перетягни на неї кісточку 🦴 (до 6 мисок). Ворона сідає на врожай і за 2 хв краде — ситий Бровко прожене її сам, голодний — ні (тоді тапни на предмет). Ситий Бровко ще й приносить знахідки. Кісточки — у подарунках або в будці за монети.`]);
 

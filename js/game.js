@@ -616,8 +616,8 @@ function buy(id) {
   S.coins -= price;
   if (id === "energy") { regen(); S.energy += ENERGY_SHOP.amount; S.energyBuys.n++; }
   else if (id === "star") S.stars += 1;
+  else placeItem({ c: "chest", l: +id.slice(-1) });            // подарунок / посилка / скриня — на дошку (або в 📥)
   if (id !== "energy" && window.ECON) ECON.bought("shop-" + id);
-  else placeItem({ c: "chest", l: +id.slice(-1) });
   sfx.coin();
   toast(tt`Куплено: ` + s.icon + " " + s.title);
   renderAll(); save();
@@ -1340,7 +1340,7 @@ function openSettings() {
 /* ============================================================
    ВЗАЄМОДІЯ З ДОШКОЮ (тап і перетягування)
    ============================================================ */
-const APP_VER = "v163";   // разом із VERSION у sw.js
+const APP_VER = "v164";   // разом із VERSION у sw.js
 let drag = null, dragAnim = false, dragGhost = null, envKeyShown = "";
 /* привид створюється один раз і живе весь час (новий шар на кожен дотик змушував дошку блимати) */
 function ghostEl() {

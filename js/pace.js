@@ -1,17 +1,18 @@
 "use strict";
 /* ============================================================
    ТЕМП ГРИ 🐢 — нові механіки, генератори й сюжет відкриваються повільніше.
-   Раніше ~35 нововведень припадали на перші 12 рівнів; тепер — приблизно по одному-два на рівень аж до 22-го.
+   До 11-го рівня — по одному-два нововведення на рівень; з 12-го — по одному на рівень
+   аж до 37-го (раніше на 12-му відкривалося вісім речей одразу).
    Уже відкрите в старих збереженнях лишається відкритим.
    ============================================================ */
 const PACE_UNLOCK = {
   daily: 2, discover: 3, mail: 4, rest: 4, deals: 5, webs: 5, urgent: 6, side: 7, decor: 7,
-  store: 8, cat: 8, outing: 9, medals: 9, week: 10, map: 10, wear: 11, selllimit: 11,
-  path: 12, weather: 12, patience: 13, spoil: 13, rare: 14, prices: 14, album: 15, flash: 15,
-  ech: 16, paidtasks: 16, seasonal: 17, fashion: 17, boost: 18, bigflash: 18, contest: 19,
-  barn: 20, toloka: 21, look: 22, soil: 9, trips: 12, guests: 10, post: 12, rebuild: 12, dog: 12, herb: 12, folk: 12
+  store: 8, cat: 8, outing: 9, medals: 9, soil: 9, week: 10, map: 10, guests: 10, wear: 11, selllimit: 11,
+  path: 12, weather: 13, dog: 14, patience: 15, post: 16, trips: 17, spoil: 18, herb: 19, barn: 20,
+  rebuild: 21, rare: 22, prices: 23, folk: 24, album: 25, flash: 26, ech: 27, paidtasks: 28, seasonal: 29,
+  fashion: 30, boost: 31, bigflash: 33, contest: 34, toloka: 35, look: 37
 };
-const PACE_GENS = { forest: 12, poultry: 17, pottery: 23 };
+const PACE_GENS = { forest: 12, poultry: 17, pottery: 26 };
 const PACE_BARN = { cow: 20, goat: 25, sheep: 30 };
 const PACE_STORY = 1.3;          // сюжетні завдання дорожчі (зірочки), крім першого розділу
 
