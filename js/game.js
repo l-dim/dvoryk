@@ -834,6 +834,21 @@ function renderInbox() {
   b.querySelector("span").textContent = S.inbox.length;
   b.firstChild.textContent = S.inbox.length ? itemIcon(S.inbox[0]) : "📥";
 }
+/* разове вибачення (v165): до v164 крамничка списувала монети за подарунки, але не давала їх.
+   Скільки саме купили — гра не запам'ятовувала, тож усім старим збереженням — 3 🎁 і 📦 у 📥 */
+function giftFix() {
+  if (S.giftFix || !S.started || (S.created || 0) > Date.UTC(2026, 11, 1)) { S.giftFix = 1; return; }
+  S.giftFix = 1;
+  S.inbox.push({ c: "chest", l: 0 }, { c: "chest", l: 0 }, { c: "chest", l: 0 }, { c: "chest", l: 1 });
+  renderInbox(); save();
+  let tries = 0;
+  const show = () => {
+    if (++tries < 40 && ($("modal").classList.contains("show") || $("dialog").classList.contains("show") || $("start").classList.contains("show"))) { setTimeout(show, 1500); return; }
+    modal({ title: tt`Вибач нам! 🙏`, html: tt`<div class="big-emoji">📥</div><p>Крамничка якийсь час брала монетки за подарунки, але не віддавала їх. Ми це полагодили!</p><p class="rewards">🎁 🎁 🎁 📦</p><p class="hint-s">Подарунки чекають у 📥 біля дошки — тапни, щоб забрати.</p>`,
+      buttons: [{ label: tt`Дякую! 💛` }] });
+  };
+  setTimeout(show, 2500);
+}
 function takeInbox() {
   if (!S.inbox.length) return;
   if (S.sideOn) { sfx.nope(); toast(tt`Це для городу — повернись на город 🪴, щоб забрати`); return; }
@@ -1340,7 +1355,7 @@ function openSettings() {
 /* ============================================================
    ВЗАЄМОДІЯ З ДОШКОЮ (тап і перетягування)
    ============================================================ */
-const APP_VER = "v164";   // разом із VERSION у sw.js
+const APP_VER = "v165";   // разом із VERSION у sw.js
 let drag = null, dragAnim = false, dragGhost = null, envKeyShown = "";
 /* привид створюється один раз і живе весь час (новий шар на кожен дотик змушував дошку блимати) */
 function ghostEl() {
@@ -1510,6 +1525,7 @@ function startGame() {
   if (window.MAIL) MAIL.render();
   if (window.PROFILE) PROFILE.renderAva();
   MECH.migrate();
+  giftFix();
   if (window.QUEST) { QUEST.init(); QUEST.renderButton(); }
   fillOrders();
   renderAll();
