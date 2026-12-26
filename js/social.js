@@ -68,7 +68,8 @@ window.MAIL = (() => {
   const on = () => window.UNL && UNL.on("mail");
   const today = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
   const list = () => (S.mail || (S.mail = []));
-  const unread = () => list().filter(m => !m.got).length;
+  const unread = () => list().filter(m => !m.got).length;                 // з незабраним подарунком
+  const fresh = () => list().filter(m => !m.got && !m.seen).length;       // ще не бачені — для лічильника на ✉️
   function send(from, title, text, gift) {
     list().unshift({ id: Date.now() + rnd(1000), from, title, text, gift, at: Date.now(), got: false });
     S.mail = list().slice(0, MAIL_MAX);
@@ -108,6 +109,7 @@ window.MAIL = (() => {
         : [{ label: tt`Забрати 💛`, onClick: () => take(id) }, { label: tt`Пізніше`, cls: "ghost", onClick: panel }] });
   }
   function panel() {
+    if (fresh()) { list().forEach(m => { m.seen = 1; }); save(); render(); }   // відкрила пошту — лічильник згас
     const rows = list().map(m => { const ch = CHARS[m.from] || CHARS.ivan;
       return `<button class="ml-row${m.got ? " got" : ""}" data-id="${m.id}"><span class="ml-ava">${face(ch, "mini")}</span><span class="ml-mid"><b>${m.title}</b><small>${ch.name}</small></span><span class="ml-st">${m.got ? "✉️" : "🎁"}</span></button>`; }).join("");
     modal({ title: tt`Пошта 📮`, html: rows ? `<div class="ml-list">${rows}</div>` : tt`<div class="big-emoji">📭</div><p>Поштова скринька порожня. Листоноша Іван приходить щодня 📮</p>`,
@@ -123,7 +125,7 @@ window.MAIL = (() => {
     const b = $("mailBtn"); if (!b) return;
     b.hidden = !on();
     const g = $("settingsBtn"); if (g) g.hidden = on();      // налаштування тоді — у профілі
-    const n = unread(), i = b.querySelector("i");
+    const n = fresh(), i = b.querySelector("i");
     i.textContent = n; i.hidden = !n;
     b.classList.toggle("has", !!n);
   }

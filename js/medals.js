@@ -36,6 +36,7 @@ window.MEDAL = (() => {
   const reached = m => m.tiers.filter(t => m.get() >= t).length;
   const canClaim = m => open(m) && got(m) < reached(m);
   const ready = () => on() && MEDALS.some(canClaim);
+  const readyIds = () => on() ? MEDALS.filter(canClaim).map(m => m.id + got(m)) : [];
   const total = () => MEDALS.reduce((n, m) => n + got(m), 0);
   function count(k, n = 1) { S.stat = S.stat || {}; S.stat[k] = (S.stat[k] || 0) + n; }
   function claim(id) {
@@ -67,7 +68,7 @@ window.MEDAL = (() => {
     if (!on()) return null;
     return { icon: "🏅", title: tt`Почесні медалі`, sub: ready() ? tt`Є нова медаль — забирай!` : tt`${total()} з ${MEDALS.length * 3} медалей`, btn: tt`Відкрити`, act: "medals", ready: ready() };
   }
-  return { count, panel, ready, card, total };
+  return { count, panel, ready, readyIds, card, total };
 })();
 
 /* ============================================================ */

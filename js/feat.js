@@ -268,10 +268,11 @@ window.XTRA = (() => {
     const s = store();
     return `<button class="store-open" id="storeOpen">🗄️ <small>${s.items.length}/${s.slots}</small></button>`;
   }
-  function stash(i) {
+  function stash(i, sure) {
     const s = store(), it = S.board[i];
     if (!canStore(it)) return;
     if (s.items.length >= s.slots) { sfx.nope(); toast(tt`Сховок повний 🗄️ Звільни місце або докупи ще одне`); openStore(); return; }
+    if (!sure && window.HEAL && HEAL.lastGen(i)) { HEAL.askStash(i, () => { if (S.board[i] === it) stash(i, true); }); return; }   // єдиний генератор — спершу перепитуємо
     const cell = document.querySelector(`.cell[data-i="${i}"]`);
     const btn = $("storeBtn");
     if (cell && btn) flyIcon(itemIcon(it), cell.getBoundingClientRect(), btn.getBoundingClientRect(), { size: 34, end: 0.5 });
@@ -335,6 +336,7 @@ window.XTRA = (() => {
     if (S.started) Object.keys(S.collection).forEach(k => S.claimD[k] = 1);   // давні знахідки — без нагороди
   }
   const discReady = k => on("discover") && S.collection[k] && !S.claimD[k];
+  const discList = () => on("discover") ? PRODUCT_CHAINS.flatMap(c => CHAINS[c].items.map((_, l) => c + ":" + l).filter(discReady)) : [];
   const discCount = () => on("discover") ? PRODUCT_CHAINS.reduce((n, c) => n + CHAINS[c].items.filter((_, l) => discReady(c + ":" + l)).length, 0) : 0;
   function claimDisc(k, el) {
     if (!discReady(k)) return 0;
@@ -355,5 +357,5 @@ window.XTRA = (() => {
   }
 
   return { catOrder, catTick, bonusIcon, slots, slotCardHtml, buyQueue, slotsTick, onDeliver, catProg, storeBtn, hintBtn, stash, openStore, boosted, renderBoost, toggleBoost,
-    initDisc, discReady, discCount, claimDisc, claimAll };
+    initDisc, discReady, discCount, discList, claimDisc, claimAll };
 })();

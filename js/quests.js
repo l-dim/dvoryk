@@ -270,13 +270,15 @@ window.QUEST = (() => {
   }
 
   /* ---------- кнопка й панель ---------- */
+  /* «!» про зимовий одяг і стежку горить, доки не заглянеш у панель */
+  const noteIds = () => [...(window.WD ? WD.readyIds().map(k => "wd:" + k) : []), ...(window.PATH && PATH.ready() ? ["path:" + [S.path.id, S.path.got, S.path.inf].join(":")] : [])];
   function renderButton() {
     const b = $("qBtn"); if (!b || !S || !S.dq) return;
     b.hidden = !!(window.UNL && !UNL.on("daily"));
     const done = S.dq.list.filter(q => q.n >= q.t).length;
     $("qProg").textContent = S.dq.claimed ? "✓" : done + "/3";
     const wReady = S.wq && weekDone() && !S.wq.claimed && (!window.UNL || UNL.on("week"));
-    b.classList.toggle("ready", (allDone() && !S.dq.claimed) || !!wReady || !!(window.WD && WD.readyAny()) || !!(window.PATH && PATH.ready()));
+    b.classList.toggle("ready", (allDone() && !S.dq.claimed) || !!wReady || NOTE.fresh("quest", noteIds()));
     b.classList.toggle("claimed", S.dq.claimed);
   }
   let panelTab = "day";
@@ -287,6 +289,7 @@ window.QUEST = (() => {
     if (S.dq.day !== today()) newDay();
     if (!S.wq || S.wq.week !== weekKey()) newWeek();
     if (tab) panelTab = tab;
+    NOTE.mark("quest", noteIds()); renderButton();
     const winterOn = !!(window.WD && WD.active());
     const weekOn = !window.UNL || UNL.on("week"), mapOn = !window.UNL || UNL.on("map");
     if (panelTab === "week" && !weekOn) panelTab = "day";

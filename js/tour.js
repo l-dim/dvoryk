@@ -99,6 +99,9 @@ window.TOUR = (() => {
     if (has(need)) return tt`✅ Уже є на дошці`;
     const ch = CHAINS[need.c], g = genKey(need.c);
     if (need.c === "dish") return tt`🔥 Страви готують у печі — тапни на піч`;
+    const at = g && window.HEAL && genOf(need.c) < 0 ? HEAL.where(g) : "board";        // генератор не на городі?
+    if (at === "store" && !pairs(need.c, need.l).length) return tt`🗄️ Генератор «${GENS[g].name}» лежить у сховку. Тапни порожню клітинку, тоді 🗄️ під дошкою`;
+    if (at === "inbox" && !pairs(need.c, need.l).length) return tt`📥 Генератор «${GENS[g].name}» чекає у 📥 біля дошки`;
     if (ch.nomerge || need.l === 0)
       return g ? tt`👆 Тапни на генератор «${GENS[g].name}» — з'явиться ${ic(need)}` : tt`🎁 Такі трапляються в подарунках і скринях`;
     for (let k = need.l - 1; k >= 0; k--) {

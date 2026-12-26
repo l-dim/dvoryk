@@ -167,7 +167,16 @@ window.HUB = (() => {
     const d = $("navHubDot"); if (!d || !S) return;
     const outReady = on("outing") && !S.side && ["fish", "mush"].some(id => SIDE.canGo(id));
     const md = $("menuDot");
-    d.hidden = !(outReady || (window.PATH && PATH.ready()) || (window.TOLOKA && TOLOKA.ready()) || (window.MEDAL && MEDAL.ready()) || (window.ECH && ECH.ready()) || (window.FASH && FASH.ready()));
+    // що саме чекає: переглянуте на вкладці «Події» більше не блимає, нове — блимає
+    const ids = [];
+    if (outReady) ["fish", "mush"].forEach(id => { if (SIDE.canGo(id)) ids.push("out:" + id); });
+    if (window.PATH && PATH.ready()) ids.push("path:" + [S.path.id, S.path.got, S.path.inf].join(":"));
+    if (window.TOLOKA && TOLOKA.ready()) ids.push("tol:" + S.tol.id);
+    if (window.MEDAL) MEDAL.readyIds().forEach(x => ids.push("medal:" + x));
+    if (window.ECH && ECH.ready()) ids.push("ech");
+    if (window.FASH && FASH.ready()) ids.push("fash");
+    if (!$("tab-hub").hidden) NOTE.mark("hub", ids);
+    d.hidden = !NOTE.fresh("hub", ids);
     if (md) md.hidden = [...document.querySelectorAll(".nav .dot")].every(x => x.hidden);
   }
   return { render, renderDot };

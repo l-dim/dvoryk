@@ -1055,8 +1055,10 @@ function renderCollection() {
 function renderNavBadge() {
   const ch = STORY[S.chapter];
   const can = !S.storyDone && ch && ch.tasks[S.task] && (window.ECON ? ECON.taskReady(S.chapter, S.task) : S.stars >= ch.tasks[S.task].cost);
-  $("navStoryDot").hidden = !can;
-  const cd = $("navCollDot"); if (cd) cd.hidden = !(window.XTRA && XTRA.discCount());
+  // крапка — лише про те, чого ще не бачили: відкрила вкладку — згасла (NOTE, js/heal.js)
+  const dot = (area, tab, ids) => { if (!$("tab-" + tab).hidden) NOTE.mark(area, ids); return NOTE.fresh(area, ids); };
+  $("navStoryDot").hidden = !dot("story", "story", can ? [S.chapter + ":" + S.task] : []);
+  const cd = $("navCollDot"); if (cd) cd.hidden = !dot("coll", "coll", window.XTRA ? XTRA.discList() : []);
   const md = $("menuDot"); if (md) md.hidden = [...document.querySelectorAll(".nav .dot")].every(d => d.hidden);
 }
 
@@ -1355,7 +1357,7 @@ function openSettings() {
 /* ============================================================
    ВЗАЄМОДІЯ З ДОШКОЮ (тап і перетягування)
    ============================================================ */
-const APP_VER = "v165";   // разом із VERSION у sw.js
+const APP_VER = "v166";   // разом із VERSION у sw.js
 let drag = null, dragAnim = false, dragGhost = null, envKeyShown = "";
 /* привид створюється один раз і живе весь час (новий шар на кожен дотик змушував дошку блимати) */
 function ghostEl() {
@@ -1502,6 +1504,7 @@ function showTab(name) {
   if (name === "shop") renderShop();
   if (name === "coll") renderCollection();
   if (name === "hub" && window.HUB) HUB.render();
+  if (S && S.started) { renderNavBadge(); save(); }      // переглянуте більше не блимає
 }
 
 /* ============================================================
@@ -1511,6 +1514,7 @@ function isIOS() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navig
 function isStandalone() { return !!window.NATIVE || window.navigator.standalone === true || matchMedia("(display-mode: standalone)").matches; }
 
 function startGame() {
+  if (window.HEAL) HEAL.clean();                         // спершу прибрати биті предмети — вони займають місце й не малюються
   if (window.ENDLESS) ENDLESS.ensure(S.chapter + 10);     // історія без кінця
   $("start").classList.remove("show");
   $("app").hidden = false;
@@ -1526,6 +1530,7 @@ function startGame() {
   if (window.PROFILE) PROFILE.renderAva();
   MECH.migrate();
   giftFix();
+  if (window.HEAL) HEAL.start();                 // биті предмети, загублені генератори (js/heal.js)
   if (window.QUEST) { QUEST.init(); QUEST.renderButton(); }
   fillOrders();
   renderAll();

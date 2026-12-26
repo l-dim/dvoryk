@@ -48,6 +48,7 @@ window.WD = (() => {
     const w = st(), g = WARDROBE[who];
     return !!w && season().phase === "prep" && !w.dressed[who] && (w.n[who] || 0) >= g.orders && findOnBoard(needItem(who)) >= 0 && S.coins >= g.coins;
   }
+  const readyIds = () => st() ? Object.keys(WARDROBE).filter(k => known(k) && canGive(k)) : [];
   const readyAny = () => !!st() && Object.keys(WARDROBE).some(k => known(k) && canGive(k));
   const daysLeft = () => { const s = season(); return Math.max(0, Math.ceil((s.frost - now()) / 864e5)); };
   const days = n => plural(n, "день", "дні", "днів");
@@ -161,5 +162,5 @@ window.WD = (() => {
   }
   const active = () => !!season();
 
-  return { tick, onDeliver, isSick, isDressed, readyAny, html, bind, active, give, season };
+  return { tick, onDeliver, isSick, isDressed, readyAny, readyIds, html, bind, active, give, season };
 })();
